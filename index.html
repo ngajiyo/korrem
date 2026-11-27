@@ -438,8 +438,8 @@
         })();
 
         // --- 3. SCRIPT LOGIKA KALENDER SUPABASE ---
-        const SUPABASE_URL = "https://pfichwnfffjzibusofao.supabase.co"; 
-        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmaWNod25mZmZqemlidXNvZmFvIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NTgzMTQ2MiwiZXhwIjoyMDgxNDA3NDYyfQ.dDx1TLlOGT_ZYRWrRh8Rj1-3sn7tFhiAawiUb02KsVs";
+        const SUPABASE_URL = "https://db.ngajiyo.online"; 
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1NzUyNDk0LCJleHAiOjE5NTM0MzI0OTR9.EPwgan8Wmq6zjb40idQraSHYTzuMzdTEJbSZnF9N-uI";
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let currentDate = new Date();
@@ -774,11 +774,22 @@
           document.addEventListener('click', () => navDropdown.classList.add('hidden'));
           navDropdown.onclick = (e) => e.stopPropagation();
           
-          headerTitle.onclick = () => {
+          headerTitle.onclick = async () => {
             if (isAdmin) return;
             clickCount++;
             if (clickCount === 5) {
-              isAdmin = true; clickCount = 0;
+              clickCount = 0;
+              // login admin (anon key saja tidak cukup untuk menulis)
+              const { data: sess } = await supabaseClient.auth.getSession();
+              if (!sess || !sess.session) {
+                const pass = prompt('Masukkan password admin Korrem:');
+                if (!pass) return;
+                const { error } = await supabaseClient.auth.signInWithPassword({
+                  email: 'admin@korrem.online', password: pass
+                });
+                if (error) { alert('❌ Password salah'); return; }
+              }
+              isAdmin = true;
               alert('🔓 Mode Administrator Aktif!');
               adminActions.classList.remove('hidden');
               headerTitle.innerHTML = 'Agenda<br><span class="text-[10px] font-bold text-red-500 bg-red-50 px-1 rounded">Admin Active</span>';
@@ -788,7 +799,8 @@
             setTimeout(() => { clickCount = 0; }, 3000);
           };
           
-          document.getElementById('btn-exit-admin').onclick = () => {
+          document.getElementById('btn-exit-admin').onclick = async () => {
+            await supabaseClient.auth.signOut();
             isAdmin = false;
             adminActions.classList.add('hidden');
             headerTitle.innerHTML = 'Agenda<br><span class="text-[10px] font-normal text-slate-300">Mode</span>';
