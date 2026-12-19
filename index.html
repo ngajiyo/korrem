@@ -228,6 +228,21 @@
                     <button type="button" id="btn-save-album" class="bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-xl font-semibold text-sm transition">Simpan</button>
                   </div>
                   <p class="text-[10px] text-gray-400 mt-1">Album harus di-share publik (link share). Foto baru di album otomatis muncul di galeri.</p>
+
+                  <!-- PROGRES UNDUH ALBUM -->
+                  <div id="album-progress" class="hidden items-center gap-3 pt-2">
+                    <div class="relative w-12 h-12 shrink-0">
+                      <svg viewBox="0 0 44 44" class="w-12 h-12 -rotate-90">
+                        <circle cx="22" cy="22" r="19" fill="none" stroke="#e2e8f0" stroke-width="4"/>
+                        <circle id="album-progress-ring" cx="22" cy="22" r="19" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="119.4" style="transition: stroke-dashoffset 0.4s ease"/>
+                      </svg>
+                      <span id="album-progress-pct" class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-slate-700">0%</span>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold text-slate-700">Memproses album...</p>
+                      <p id="album-progress-label" class="text-[11px] text-gray-400 truncate">Menyiapkan</p>
+                    </div>
+                  </div>
                 </div>
         </div>
 
@@ -421,6 +436,11 @@
                 update();
             }
 
+            function normalizePhotoUrl(u) {
+                const i = u.indexOf('=');
+                return i > -1 ? u.slice(0, i) : u;
+            }
+
             function ensureSrc(idx) {
                 if (!slides.length) return;
                 const wrapped = (idx + slides.length) % slides.length;
@@ -530,11 +550,27 @@
 
             // Tombol simpan link album (admin)
             const btnSaveAlbum = document.getElementById('btn-save-album');
+            const progWrap = document.getElementById('album-progress');
+            const progRing = document.getElementById('album-progress-ring');
+            const progPct = document.getElementById('album-progress-pct');
+            const progLabel = document.getElementById('album-progress-label');
+            function setProgress(pct, label) {
+                if (!progWrap) return;
+                progWrap.classList.remove('hidden');
+                progWrap.classList.add('flex');
+                progRing.setAttribute('stroke-dashoffset', (119.4 * (1 - pct / 100)).toFixed(1));
+                progPct.innerText = Math.round(pct) + '%';
+                if (label) progLabel.innerText = label;
+            }
+            function hideProgress() {
+                if (progWrap) progWrap.classList.add('hidden');
+            }
             if (btnSaveAlbum) {
                 btnSaveAlbum.onclick = async () => {
                     const v = (document.getElementById('form-album').value || '').trim();
                     if (!v) { alert('Tempel dulu link album share Google Photos.'); return; }
                     btnSaveAlbum.disabled = true;
+                    setProgress(5, 'Menyimpan link album...');
                     // simpan sebagai baris khusus di masjid_schedules (update jika sudah ada)
                     const { data: existing } = await supabaseClient.from('masjid_schedules')
                         .select('id').eq('nama_masjid', GALERI_KEY).maybeSingle();
@@ -556,8 +592,12 @@
                             }]));
                     }
                     btnSaveAlbum.disabled = false;
-                    if (error) { alert('Gagal simpan: ' + error.message); return; }
+                    if (error) {
+                        hideProgress();
+                        alert('Gagal simpan: ' + error.message); return;
+                    }
                     albumUrl = v;
+                    setProgress(30, 'Mengunduh foto album di database (bisa 5-15 detik)...');
 
                     // PRIORITAS 1: download via fungsi Postgres (refresh_gallery_album) - tanpa proxy
                     let fetched = null;
@@ -570,29 +610,36 @@
 
                     // PRIORITAS 2: proxy CORS dari browser (jika fungsi DB tidak tersedia)
                     if (!fetched || !fetched.length) {
+                        setProgress(45, 'Fungsi DB belum aktif, coba lewat proxy...');
                         const ok = await refreshGallery();
                         if (ok) {
                             const { data: rowNow } = await supabaseClient.from('masjid_schedules')
                                 .select('id').eq('nama_masjid', GALERI_KEY).maybeSingle();
                             if (rowNow && rowNow.id) {
-                                const urlList = slides.map(u => u.replace(/=w\d+.*$/, ''));
+                                const urlList = slides.map(normalizePhotoUrl);
                                 await supabaseClient.from('masjid_schedules')
                                     .update({ foto_json: JSON.stringify(urlList) }).eq('id', rowNow.id);
                             }
+                            fetched = slides.slice();
                         }
                     }
 
                     if (fetched && fetched.length) {
+                        setProgress(80, 'Memperbarui galeri...');
                         current = 0;
                         buildSlides(fetched);
                         const { data: rowNow } = await supabaseClient.from('masjid_schedules')
                             .select('id').eq('nama_masjid', GALERI_KEY).maybeSingle();
                         if (rowNow && rowNow.id) {
                             await supabaseClient.from('masjid_schedules')
-                                .update({ foto_json: JSON.stringify(fetched) }).eq('id', rowNow.id);
+                                .update({ foto_json: JSON.stringify(fetched.map(normalizePhotoUrl)) }).eq('id', rowNow.id);
                         }
+                        setProgress(100, 'Selesai');
+                        setTimeout(hideProgress, 900);
                         alert('Link album disimpan. Foto diunduh ke database (' + fetched.length + ' foto), galeri diperbarui.');
                     } else {
+                        setProgress(100, 'Gagal mengunduh');
+                        setTimeout(hideProgress, 1200);
                         alert('Link tersimpan, tapi daftar foto gagal diunduh (fungsi DB belum ada & semua proxy gagal). Galeri tetap menampilkan foto lama sampai berhasil.');
                     }
                 };
