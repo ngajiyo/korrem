@@ -505,15 +505,24 @@
             // Baca link album tersimpan (baris khusus di masjid_schedules) lalu refresh galeri
             setTimeout(() => {
                 supabaseClient.from('masjid_schedules')
-                    .select('link_foto')
+                    .select('link_foto, foto_json')
                     .eq('nama_masjid', GALERI_KEY)
                     .maybeSingle()
                     .then(({ data }) => {
-                        if (data && data.link_foto) {
+                        if (!data) return;
+                        if (data.link_foto) {
                             albumUrl = data.link_foto.trim();
                             const inp = document.getElementById('form-album');
                             if (inp) inp.value = albumUrl;
-                            refreshGallery();
+                        }
+                        // Sumber utama: daftar URL foto yang sudah tersimpan di DB (tanpa proxy)
+                        let fromDb = [];
+                        try { fromDb = JSON.parse(data.foto_json || '[]'); } catch (e) {}
+                        if (Array.isArray(fromDb) && fromDb.length) {
+                            current = 0;
+                            buildSlides(fromDb);
+                        } else {
+                            refreshGallery(); // belum ada foto_json -> coba proxy
                         }
                     })
                     .catch(() => {});
@@ -550,9 +559,19 @@
                     if (error) { alert('Gagal simpan: ' + error.message); return; }
                     albumUrl = v;
                     const ok = await refreshGallery();
-                    alert(ok
-                        ? 'Link album disimpan, galeri diperbarui.'
-                        : 'Link tersimpan, tapi galeri gagal dimuat dari album (proxy sedang bermasalah). Coba refresh halaman beberapa saat lagi.');
+                    if (ok) {
+                        // simpan daftar URL hasil fetch ke DB supaya pengunjung tidak perlu proxy
+                        const { data: rowNow } = await supabaseClient.from('masjid_schedules')
+                            .select('id').eq('nama_masjid', GALERI_KEY).maybeSingle();
+                        if (rowNow && rowNow.id) {
+                            const urlList = slides.map(u => u.replace(/=w\d+.*$/, ''));
+                            await supabaseClient.from('masjid_schedules')
+                                .update({ foto_json: JSON.stringify(urlList) }).eq('id', rowNow.id);
+                        }
+                        alert('Link album disimpan, galeri diperbarui.');
+                    } else {
+                        alert('Link tersimpan, tapi daftar foto gagal di-fetch dari album (semua proxy gagal). Galeri akan tetap menampilkan foto lama sampai berhasil di-fetch ulang.');
+                    }
                 };
             }
         })();
