@@ -528,12 +528,12 @@
             // Baca link album tersimpan (baris khusus di masjid_schedules) lalu refresh galeri
             setTimeout(() => {
                 supabaseClient.from('masjid_schedules')
-                    .select('id, gmaps')
+                    .select('link_foto')
                     .eq('nama_masjid', GALERI_KEY)
                     .maybeSingle()
                     .then(({ data }) => {
-                        if (data && data.gmaps) {
-                            albumUrl = data.gmaps.trim();
+                        if (data && data.link_foto) {
+                            albumUrl = data.link_foto.trim();
                             const inp = document.getElementById('form-album');
                             if (inp) inp.value = albumUrl;
                             refreshGallery();
@@ -555,13 +555,13 @@
                     let error;
                     if (existing && existing.id) {
                         ({ error } = await supabaseClient.from('masjid_schedules')
-                            .update({ gmaps: v }).eq('id', existing.id));
+                            .update({ link_foto: v }).eq('id', existing.id));
                     } else {
                         ({ error } = await supabaseClient.from('masjid_schedules')
                             .insert([{
                                 nama_masjid: GALERI_KEY,
                                 alamat_masjid: 'Baris internal galeri - jangan dihapus',
-                                gmaps: v,
+                                link_foto: v,
                                 jadwal_dibersihkan: '1970-01-01',
                                 aksi_ke: 0,
                                 status_selesai: false,
