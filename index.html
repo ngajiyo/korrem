@@ -558,19 +558,42 @@
                     btnSaveAlbum.disabled = false;
                     if (error) { alert('Gagal simpan: ' + error.message); return; }
                     albumUrl = v;
-                    const ok = await refreshGallery();
-                    if (ok) {
-                        // simpan daftar URL hasil fetch ke DB supaya pengunjung tidak perlu proxy
+
+                    // PRIORITAS 1: download via fungsi Postgres (refresh_gallery_album) - tanpa proxy
+                    let fetched = null;
+                    try {
+                        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('refresh_gallery_album', { p_url: v });
+                        if (!rpcErr && typeof rpcRes === 'string' && rpcRes.startsWith('OK: ')) {
+                            fetched = JSON.parse(rpcRes.slice(4));
+                        }
+                    } catch (e) { /* fungsi belum ada / tidak diizinkan */ }
+
+                    // PRIORITAS 2: proxy CORS dari browser (jika fungsi DB tidak tersedia)
+                    if (!fetched || !fetched.length) {
+                        const ok = await refreshGallery();
+                        if (ok) {
+                            const { data: rowNow } = await supabaseClient.from('masjid_schedules')
+                                .select('id').eq('nama_masjid', GALERI_KEY).maybeSingle();
+                            if (rowNow && rowNow.id) {
+                                const urlList = slides.map(u => u.replace(/=w\d+.*$/, ''));
+                                await supabaseClient.from('masjid_schedules')
+                                    .update({ foto_json: JSON.stringify(urlList) }).eq('id', rowNow.id);
+                            }
+                        }
+                    }
+
+                    if (fetched && fetched.length) {
+                        current = 0;
+                        buildSlides(fetched);
                         const { data: rowNow } = await supabaseClient.from('masjid_schedules')
                             .select('id').eq('nama_masjid', GALERI_KEY).maybeSingle();
                         if (rowNow && rowNow.id) {
-                            const urlList = slides.map(u => u.replace(/=w\d+.*$/, ''));
                             await supabaseClient.from('masjid_schedules')
-                                .update({ foto_json: JSON.stringify(urlList) }).eq('id', rowNow.id);
+                                .update({ foto_json: JSON.stringify(fetched) }).eq('id', rowNow.id);
                         }
-                        alert('Link album disimpan, galeri diperbarui.');
+                        alert('Link album disimpan. Foto diunduh ke database (' + fetched.length + ' foto), galeri diperbarui.');
                     } else {
-                        alert('Link tersimpan, tapi daftar foto gagal di-fetch dari album (semua proxy gagal). Galeri akan tetap menampilkan foto lama sampai berhasil di-fetch ulang.');
+                        alert('Link tersimpan, tapi daftar foto gagal diunduh (fungsi DB belum ada & semua proxy gagal). Galeri tetap menampilkan foto lama sampai berhasil.');
                     }
                 };
             }
