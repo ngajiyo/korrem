@@ -219,6 +219,16 @@
             </div>
 
             <div class="carousel-dots" id="carouselDots"></div>
+
+                <!-- ADMIN: input link album Google Photos -->
+                <div id="album-admin" class="hidden pt-3 border-t border-gray-100 mt-3">
+                  <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Link Album Google Photos</label>
+                  <div class="flex gap-2">
+                    <input type="url" id="form-album" placeholder="https://photos.app.goo.gl/..." class="flex-1 bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
+                    <button type="button" id="btn-save-album" class="bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-xl font-semibold text-sm transition">Simpan</button>
+                  </div>
+                  <p class="text-[10px] text-gray-400 mt-1">Album harus di-share publik (link share). Foto baru di album otomatis muncul di galeri.</p>
+                </div>
         </div>
 
         <div class="border-t border-slate-200/60 pt-2">
@@ -492,24 +502,62 @@
             }
 
             // Muat awal dari daftar fallback, lalu coba refresh dari album (auto ikut foto baru)
+            let albumUrl = ALBUM_URL;
+
+            function refreshGallery() {
+                fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(albumUrl))
+                    .then(r => r.ok ? r.text() : Promise.reject(r.status))
+                    .then(html => {
+                        const found = [];
+                        const re = /https:\/\/lh3\.googleusercontent\.com\/pw\/[A-Za-z0-9_-]+/g;
+                        let m;
+                        while ((m = re.exec(html)) !== null) {
+                            if (found.indexOf(m[0]) === -1) found.push(m[0]);
+                        }
+                        if (found.length > 0) {
+                            current = 0;
+                            buildSlides(found);
+                        }
+                    })
+                    .catch(() => { /* fallback tetap dipakai */ });
+            }
+
             buildSlides(FALLBACK_URLS);
             startAuto();
 
-            fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(ALBUM_URL))
-                .then(r => r.ok ? r.text() : Promise.reject(r.status))
-                .then(html => {
-                    const found = [];
-                    const re = /https:\/\/lh3\.googleusercontent\.com\/pw\/[A-Za-z0-9_-]+/g;
-                    let m;
-                    while ((m = re.exec(html)) !== null) {
-                        if (found.indexOf(m[0]) === -1) found.push(m[0]);
-                    }
-                    if (found.length > 0 && found.join() !== FALLBACK_URLS.join()) {
-                        current = 0;
-                        buildSlides(found);
-                    }
-                })
-                .catch(() => { /* fallback tetap dipakai */ });
+            // Baca link album tersimpan dari Supabase (tabel app_settings) lalu refresh galeri
+            setTimeout(() => {
+                supabaseClient.from('app_settings')
+                    .select('value')
+                    .eq('key', 'gallery_album')
+                    .maybeSingle()
+                    .then(({ data }) => {
+                        if (data && data.value) {
+                            albumUrl = data.value.trim();
+                            const inp = document.getElementById('form-album');
+                            if (inp) inp.value = albumUrl;
+                            refreshGallery();
+                        }
+                    })
+                    .catch(() => {});
+            }, 0);
+
+            // Tombol simpan link album (admin)
+            const btnSaveAlbum = document.getElementById('btn-save-album');
+            if (btnSaveAlbum) {
+                btnSaveAlbum.onclick = async () => {
+                    const v = (document.getElementById('form-album').value || '').trim();
+                    if (!v) { alert('Tempel dulu link album share Google Photos.'); return; }
+                    btnSaveAlbum.disabled = true;
+                    const { error } = await supabaseClient.from('app_settings')
+                        .upsert({ key: 'gallery_album', value: v });
+                    btnSaveAlbum.disabled = false;
+                    if (error) { alert('Gagal simpan: ' + error.message); return; }
+                    albumUrl = v;
+                    alert('Link album disimpan, galeri diperbarui.');
+                    refreshGallery();
+                };
+            }
         })();
 
         // --- 3. SCRIPT LOGIKA AGENDA SUPABASE ---
@@ -758,6 +806,7 @@
               isAdmin = true;
               alert('Mode Administrator Aktif!');
               adminActions.classList.remove('hidden');
+              document.getElementById('album-admin').classList.remove('hidden');
               headerTitle.innerHTML = 'Agenda<br><span class="text-[10px] font-bold text-red-500 bg-red-50 px-1 rounded">Admin Active</span>';
               renderAgendaList();
             }
@@ -768,6 +817,7 @@
             await supabaseClient.auth.signOut();
             isAdmin = false;
             adminActions.classList.add('hidden');
+            document.getElementById('album-admin').classList.add('hidden');
             headerTitle.innerHTML = 'Agenda<br><span class="text-[10px] font-normal text-slate-300">Mode</span>';
             renderAgendaList();
           };
