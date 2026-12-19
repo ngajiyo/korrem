@@ -476,7 +476,9 @@
             opt.value = y; opt.innerText = y;
             selectYear.appendChild(opt);
           }
+          selectMonth.value = String(new Date().getMonth());
           selectYear.value = new Date().getFullYear();
+          filterDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
           updateFilterLabel();
         }
 
