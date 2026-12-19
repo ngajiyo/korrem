@@ -306,16 +306,12 @@
             <textarea required id="form-alamat" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500" rows="2"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Link Google Maps Masjid</label>
-            <input type="url" id="form-gmaps" placeholder="http://maps.google.com/..." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Nama Takmir</label>
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Nama PJ/ Takmir</label>
             <input required type="text" id="form-takmir" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">No WA (628...)</label>
-            <input required type="text" id="form-wa" placeholder="6281234..." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">No WA/ HP PJ (628...)</label>
+            <input type="text" id="form-wa" placeholder="6281234... (boleh kosong)" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Tanggal Dibersihkan</label>
@@ -325,13 +321,26 @@
             <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Urutan Aksi (Aksi Ke-)</label>
             <input required type="number" id="form-aksi-ke" min="1" placeholder="Contoh: 1" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
           </div>
-          <div class="border-t pt-3">
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Link Instagram Dok.</label>
-            <input type="url" id="form-instagram" placeholder="https://instagram.com/..." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
-          </div>
+          <!-- SECTION LAINNYA: disembunyikan, klik panah untuk memunculkan -->
           <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Link Facebook Dok.</label>
-            <input type="url" id="form-facebook" placeholder="https://facebook.com/..." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
+            <button type="button" id="btn-toggle-extra" class="w-full flex items-center justify-between bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold text-gray-500 uppercase transition">
+              <span>Maps, Dokumentasi &amp; Lainnya</span>
+              <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+            </button>
+            <div id="extra-fields" class="hidden space-y-3 pt-3">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Link Google Maps Masjid</label>
+                <input type="url" id="form-gmaps" placeholder="http://maps.google.com/..." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Link Instagram Dok.</label>
+                <input type="url" id="form-instagram" placeholder="https://instagram.com/..." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Link Facebook Dok.</label>
+                <input type="url" id="form-facebook" placeholder="https://facebook.com/..." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
+              </div>
+            </div>
           </div>
           <div class="flex items-center gap-2 py-1">
             <input type="checkbox" id="form-selesai" class="w-4 h-4 rounded text-blue-600">
@@ -682,6 +691,7 @@
           document.getElementById('btn-add').onclick = () => {
             document.getElementById('modal-title').innerText = "Tambah Jadwal Korrem";
             scheduleForm.reset();
+            if (window.resetExtraFields) window.resetExtraFields();
             document.getElementById('form-id').value = '';
             const todayStr = formatDateLocal(new Date());
             document.getElementById('form-tanggal').value = todayStr;
@@ -690,6 +700,20 @@
           };
 
           document.getElementById('btn-cancel-form').onclick = () => modalForm.classList.add('hidden');
+
+          // Toggle section Maps/Dokumentasi di form
+          const btnExtra = document.getElementById('btn-toggle-extra');
+          btnExtra.onclick = () => {
+            const extra = document.getElementById('extra-fields');
+            const willOpen = extra.classList.contains('hidden');
+            extra.classList.toggle('hidden');
+            btnExtra.querySelector('i').classList.toggle('rotate-180', willOpen);
+          };
+          // Selalu mulai tertutup setiap form dibuka
+          window.resetExtraFields = () => {
+            document.getElementById('extra-fields').classList.add('hidden');
+            btnExtra.querySelector('i').classList.remove('rotate-180');
+          };
 
           scheduleForm.onsubmit = async (e) => {
             e.preventDefault();
@@ -716,6 +740,7 @@
 
         window.openEditForm = (item) => {
           document.getElementById('modal-title').innerText = "Edit Jadwal Masjid";
+          if (window.resetExtraFields) window.resetExtraFields();
           document.getElementById('form-id').value = item.id;
           document.getElementById('form-nama').value = item.nama_masjid;
           document.getElementById('form-alamat').value = item.alamat_masjid;
