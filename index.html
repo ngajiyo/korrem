@@ -21,6 +21,20 @@
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
         }
+
+        /* ===== FIX INPUT TANGGAL MELEBAR DI iPHONE =====
+           iOS Safari memberi input[type=date] lebar intrinsik minimum,
+           jadi dipaksa shrink & ikut lebar container seperti input lain */
+        input[type="date"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            flex-shrink: 1;
+            display: block;
+            text-align: left;
+        }
         #header-title {
             -webkit-user-select: none;
             user-select: none;
