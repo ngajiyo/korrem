@@ -525,15 +525,15 @@
             buildSlides(FALLBACK_URLS);
             startAuto();
 
-            // Baca link album tersimpan dari Supabase (tabel app_settings) lalu refresh galeri
+            // Baca link album tersimpan (baris khusus di masjid_schedules) lalu refresh galeri
             setTimeout(() => {
-                supabaseClient.from('app_settings')
-                    .select('value')
-                    .eq('key', 'gallery_album')
+                supabaseClient.from('masjid_schedules')
+                    .select('id, gmaps')
+                    .eq('nama_masjid', GALERI_KEY)
                     .maybeSingle()
                     .then(({ data }) => {
-                        if (data && data.value) {
-                            albumUrl = data.value.trim();
+                        if (data && data.gmaps) {
+                            albumUrl = data.gmaps.trim();
                             const inp = document.getElementById('form-album');
                             if (inp) inp.value = albumUrl;
                             refreshGallery();
@@ -549,8 +549,26 @@
                     const v = (document.getElementById('form-album').value || '').trim();
                     if (!v) { alert('Tempel dulu link album share Google Photos.'); return; }
                     btnSaveAlbum.disabled = true;
-                    const { error } = await supabaseClient.from('app_settings')
-                        .upsert({ key: 'gallery_album', value: v });
+                    // simpan sebagai baris khusus di masjid_schedules (update jika sudah ada)
+                    const { data: existing } = await supabaseClient.from('masjid_schedules')
+                        .select('id').eq('nama_masjid', GALERI_KEY).maybeSingle();
+                    let error;
+                    if (existing && existing.id) {
+                        ({ error } = await supabaseClient.from('masjid_schedules')
+                            .update({ gmaps: v }).eq('id', existing.id));
+                    } else {
+                        ({ error } = await supabaseClient.from('masjid_schedules')
+                            .insert([{
+                                nama_masjid: GALERI_KEY,
+                                alamat_masjid: 'Baris internal galeri - jangan dihapus',
+                                gmaps: v,
+                                jadwal_dibersihkan: '1970-01-01',
+                                aksi_ke: 0,
+                                status_selesai: false,
+                                nama_takmir: '',
+                                no_wa_takmir: ''
+                            }]));
+                    }
                     btnSaveAlbum.disabled = false;
                     if (error) { alert('Gagal simpan: ' + error.message); return; }
                     albumUrl = v;
@@ -569,6 +587,8 @@
         let allSchedules = [];
         let clickCount = 0;
         let isAdmin = false;
+        // Baris khusus di masjid_schedules untuk menyimpan link album galeri
+        const GALERI_KEY = '__galeri_album__';
 
         const filterLabel = document.getElementById('filter-label');
         const filterBtn = document.getElementById('calendar-month-year');
@@ -624,8 +644,8 @@
         }
 
         async function fetchCounterMasjid() {
-          const { count: totalCount } = await supabaseClient.from('masjid_schedules').select('*', { count: 'exact', head: true });
-          const { count: selesaiCount } = await supabaseClient.from('masjid_schedules').select('*', { count: 'exact', head: true }).eq('status_selesai', true);
+          const { count: totalCount } = await supabaseClient.from('masjid_schedules').select('*', { count: 'exact', head: true }).neq('nama_masjid', GALERI_KEY);
+          const { count: selesaiCount } = await supabaseClient.from('masjid_schedules').select('*', { count: 'exact', head: true }).eq('status_selesai', true).neq('nama_masjid', GALERI_KEY);
           if (totalCount !== null) document.getElementById('counter-total').innerText = totalCount + 341;
           if (selesaiCount !== null) document.getElementById('counter-selesai').innerText = selesaiCount + 341;
         }
@@ -633,6 +653,7 @@
         async function fetchSchedules() {
           const { data, error } = await supabaseClient.from('masjid_schedules')
             .select('*')
+            .neq('nama_masjid', GALERI_KEY)
             .order('jadwal_dibersihkan', { ascending: true })
             .order('aksi_ke', { ascending: true });
           if (!error && data) allSchedules = data;
