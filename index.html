@@ -403,11 +403,45 @@
             const ALBUM_URL = 'https://photos.app.goo.gl/u7NPavSwg4JQcNuE7';
             // Fallback statis (diambil dari album saat build) jika proxy gagal
             const FALLBACK_URLS = [
-                'https://lh3.googleusercontent.com/pw/AP1GczMdeXYkIuHsUak_VRSj1nGyqD1mLCYZZoJtsG6CdLKDXQtu-GDHPHJP1uJaQONbgqZJCdc0TKwKVsnLvbMcKucXeUh4neo_GQ2GE0TKVsnBeJkb3g',
-                'https://lh3.googleusercontent.com/pw/AP1GczMeG88iDGeh27-38fQQ4ot8p_a4xTuDv5wO-S-0BQICmtUjd10nFBqbiWlF1ZVvcbebsg9TGH9Br35NF_eVvtN_QoUcZfGFTrQ03N6yd_f9nJV30g',
-                'https://lh3.googleusercontent.com/pw/AP1GczMZRvCgR3QQEwLgAFgMsFuNlH38iz0yIfBK6FKV1c0apVw5OXLlNtjduaKEYEA-zWbqzqoqjwZryRR7j6S1mTAHfnhL33oznouCu3H3oetraUZ-0w',
-                'https://lh3.googleusercontent.com/pw/AP1GczNGX4ntMgn3cg0D8grdn3ygTlLCmSdO0P8uf3YtHw4daJ9KARA0oycS8Egy5UPS335e5CuUygP214fIKwGu3d1D1s50KXfZfxCXZcRJyhMy35Lbxg',
-                'https://lh3.googleusercontent.com/pw/AP1GczNak88JjUvxQCgbKnv-fJXfOnfBb_Qc0dnnfIVE6h9VZEVWrTZmSOPUDTJMZxThYoRLacaxBI5-vceMEYj-MT5mKRXOb8lNjYwASigUPwaA03ok3w'
+                'https://lh3.googleusercontent.com/pw/AP1GczMRYVnIt3OxSSaQi9RWkPI1Ge3n2U60-wTwvwSiIi8tZwoZLKAsj1DfDZrruFvpkbdH6m2a3nN-JqIam-V9gkpEs3HfnwO6Q6-d_JOEUR1ocIkDeg',
+                'https://lh3.googleusercontent.com/pw/AP1GczNlG-AzunhgAHF7HyzU14TOWuD9k3wXQpFFtroQgVIpDPIVF5ViOAtzEJRGt2YuAsKMHhe82XWjSV7kDHKejvDAHCOBWGrwWRY6tqkmCPUuw1JO6Q',
+                'https://lh3.googleusercontent.com/pw/AP1GczPhIxYlcx3M2o7CIxu8g5EpCoeAClWW4qtbMl7nwb9p4pFMKfGs7YSes8Loe_UuSbL2r2ZD5oeA2K6qtWHov4J28bNtFvERZFwJWfoqJwmxjuEcSw',
+                'https://lh3.googleusercontent.com/pw/AP1GczNjan2r7I5-Bkt0Y3BRfn8FWoczb0tB07MHKIZr94dfbDEY7R6p4jx_l5M9Mbe7fBM2jvCR3dbNTXDU5cCrBKy_o0iQi65R4eoXBWCOGDniQYG9_g',
+                'https://lh3.googleusercontent.com/pw/AP1GczPoOPa_82mLPHp-SKIpeMRZCZ9zl6JViAnp2gV1V0tH36_GxWYm4xUsn1JCCNwckqOuqreh-Iz9r31Z_ovQhuXExzgQGqKQgqOZ2V9zZVxfw-fnBw',
+                'https://lh3.googleusercontent.com/pw/AP1GczNwCDBmale9T1g18s-UKsFjUGjXLEO8xUkFhp_KvhX4r2EAhwc0DEISjQiJibpgg4doegXq8_eHYG6NKAv0-5n9SzsK7uoq9Wvk5Wlb9ZRMmTyk_w',
+                'https://lh3.googleusercontent.com/pw/AP1GczMzO_3GqwMaN4UofFhPD8ZwOGK08B5FB2vH05rZ2g63NRhQozKBqy8p88Rj_ftkJhQYukZWtoryvzVFbZkz_VCnE5PZB4OqhSxnLdiPXuBvjXIPDA',
+                'https://lh3.googleusercontent.com/pw/AP1GczPN4f0GKTgn9FlnN1JK1O2KWfwIFQAgMKmNOe9AGWx5lwZqCY5x2i6aFkA4BlKBuzqrEhESgrjRpKdxklI_c0RVeeRt2WUhWj_yYr5hUcWnPNxrCQ',
+                'https://lh3.googleusercontent.com/pw/AP1GczN8f7YWk5cll5suc9qYDegEnzqBlLByoSaAj2Mkou0oPe5ZAOswmRLnO4VX0KMKQxPC11pBiTYzMTkVsYkomORiAhPJNou1dvVnyyXiDIST0YSwkQ',
+                'https://lh3.googleusercontent.com/pw/AP1GczPsfkygLuY82mfIzegu5mHrQvzRfvEeO7_dH589MfTXHEskBg3Adr-WYJGmeOlAEE4kqfUfEwQg7QlRZNvoVLSwqG-0Vsglcw68yptTzY9gUb-IoA',
+                'https://lh3.googleusercontent.com/pw/AP1GczNbzHHZDHTjNq5xoGXgXupt4L7VzmC7EOCrD2YMUhI3u1-EMUVy2QT8drx905Fpz3iCtkgdMXd83u2P35q1b8lS42n2Aza33-BMyatNzjO36eTqjg',
+                'https://lh3.googleusercontent.com/pw/AP1GczP_TmsOshZ-nth3DQEVxXBsBWUZ479Oy1gbtjBCPARfs4VFzTfbjGZLJ4P4McccoZmTgy60h_T_bHe_8n2bbytaZRnwYnbSL0y0kfwb6KbcqneFxQ',
+                'https://lh3.googleusercontent.com/pw/AP1GczOdlAlVeUip3LSTdDrAfu-NeeMPr92p5ToXubPw2lvzhvSJv9viv72hkYHSEwaPcnY1LPnwP7eRJ9DMzYT289NVf8eKKt4al65m85dfcSvX8XpQgA',
+                'https://lh3.googleusercontent.com/pw/AP1GczOZevWszPZozFfqWkoq6LNZVOhO62KoSU05LP1-PVIqt0tTbivB4JHDVOZxaWAO0LLpGB3gYSEHWw_yzTog9NJJ_LjkFi_Jxyv5yNqe17N17drU2w',
+                'https://lh3.googleusercontent.com/pw/AP1GczOLzeRAcn3VY6Sf5ooGcienbmvIxeVwatl-jZRJroMUpe6WP_glqeVH_Lz0wIH4lQ_5DMiaAvsTXV9wys34hRx2Wbn5zYVJWaMYyyToxnvYLLpOkA',
+                'https://lh3.googleusercontent.com/pw/AP1GczM8xQus1wjBAazwE3Zdx4jLii_A_Oetd_gqT_3ZAmLrBp1QR--9vpJqPV7CEK7txdaHuuGFwDk7Eh3zYeCVOgjGcoPP8kEsYA8wSrwVk3kR0a443Q',
+                'https://lh3.googleusercontent.com/pw/AP1GczMvZ4gf1rmsANMRY4ZSBoHTy3jVd0enw3e3rjsJ8mpQoNMF25bZ-TMkH4Y_XLcurS3fVCdX732IhAfX6VOiGNRQ0I6hznFj6DpRviB3J_AqEHDVSQ',
+                'https://lh3.googleusercontent.com/pw/AP1GczNNIURjvy9glEBAJUOwaG8dzRp8FBIrpLtkS0LrABTId-rtnpL7FL3kdyXpABW-yW3Sj2fbtXEzNB0AyY2iNjjlxDmbT-xUT-SRwSV6zsgvjVkn_Q',
+                'https://lh3.googleusercontent.com/pw/AP1GczO21db2k1Uoh2Uvkyp2OA_zHRU5VcdVmSaZjpx4pVeOHp9DhEiXVAqin9fcqreCBpDMrvpkq28MC7A1SAycqOlAxGRMnQALB9Y0gGKHkr3ql5eq3g',
+                'https://lh3.googleusercontent.com/pw/AP1GczPtBsD4TVhfiX_kkJlkZgxnI2ga0eIlouBqLxmV_DAVzfxKULrdvE3OAUFZNNg_96Pv3s18TpwtLMI-D_hdvvK4d7CsigQskspCUi6t2aNKTYkR2w',
+                'https://lh3.googleusercontent.com/pw/AP1GczO2zQqhgNJgGHF8l2UWlQJY6-x5_k3zlypyjnXYsDYrsRNvZ-wDpumW6K1l6AwZZBL_sggBPya5mZtPdtY8TVIGmhxm9qxR-2_FEopAfBJnnsoIOA',
+                'https://lh3.googleusercontent.com/pw/AP1GczNan4apYzNKtwpOOihhpBN5SOY2dn2a2d8sdebAhaTEEaj6KSb3Jju_drzKbREE5r0b3Ay8GHCtqakvESY45_DKskUqV2Db2ZIwOy14xkElb0fblg',
+                'https://lh3.googleusercontent.com/pw/AP1GczNT-YPPgMrruqrrIHMa0zXiuKFjjVSHejDEI46z4uvkmQNSMocvlbO3uQJaQfeOjbTNbiV6fK9pTnce9gMqvwnAO0cLrzK5HWuotPRvLfWfakZpog',
+                'https://lh3.googleusercontent.com/pw/AP1GczMT_L2FPhO8BQdw7sfqzhhG8uQm40-KjukESOGsokt50OQtZSPkTkEwV5cG9BxwK9XkJdj1TdeKzI9tFfhdebZpj48fdueYOjytzqXqUmIoI8R6hw',
+                'https://lh3.googleusercontent.com/pw/AP1GczOtEkcn3AAfIJ9s5gIA1vJVHKFtRJhbJWPDc0MdW1L1UQ7M42h6jeIxFk-6mKoAWNP4oNKr81WPBfItzmItSKuxHXBZc6Zijwp9sgFsV5zMAmL71g',
+                'https://lh3.googleusercontent.com/pw/AP1GczPww6bPD1E22r7aojPNa01qc3dKnDChwlpLp2Zc2t3YdZTkUY-eFMAfHxqTWFFQVATaLpru7X61Jta9qTZ1iMfevLYRL2A0vFk0rsbaV9vkcVJAPA',
+                'https://lh3.googleusercontent.com/pw/AP1GczM2wBJ-fupraCZAnyUFsGVYdF3NP0GyU83yhuSzAWTTiqNo8zIDPHvELa6Au8K9CQkq8YSxh_VZmr6XL2Xvb7cTA8N0yDvLsPqJMchWBAzQvHzUFw',
+                'https://lh3.googleusercontent.com/pw/AP1GczMHjAQgd65DsnOwRztamYxD-1FmkZ43-1j3YwgnI4tg39y7UYZ-QsZOOrSrFbU2eoczV6imh9VrgzT5-7jTAym7uRws31tuBuU065DXa8yWhz6qdA',
+                'https://lh3.googleusercontent.com/pw/AP1GczOFN41TYeKavbv3Vx5SVw4swpe-AdJPqn9FW0hOFGBho92JxbY1htV-UTJvVn4Ytg6YnBEYt99jSvipwXTtTaUZZlwydgHv47pvu6qiNI6Fx2ioJQ',
+                'https://lh3.googleusercontent.com/pw/AP1GczPao2pmDAuLvOMeB8w6wWz9C56YscfjwmI_0xg6CauSGvXbtnGmjRHjEWnK8mdvxebaObtMj8mZB7CEHRs3L0E3GCeCVEhhYd4VgOkIQOojEA-1KQ',
+                'https://lh3.googleusercontent.com/pw/AP1GczP4UTqCQZ1GCUtU7s1XzqUTD6GgaLnfeku3-WTi5fc7juUarixbtT3M-o2iwDiHkceTG_EbH5Da3O-lyf5BnUJHYIjv_QwCjGU85dAupgNQfum4OQ',
+                'https://lh3.googleusercontent.com/pw/AP1GczPo34thuJ9xqFqaaLaMrG0Wcilc24RxWHPsCgELMUmVQvy_d1tZHpEfT8tYszIfp4s8zLSiA7vybkNgbdvYSNJ7zpIAjrFKyclh9OBDgPH1s5pSZA',
+                'https://lh3.googleusercontent.com/pw/AP1GczMXHHmDWixxHo58RMz2u6WcKY4ZtPk0vkXfs88rPQ65aaMp2oEhDuGuSxBMBaEaviBF-fdb_ot86wXhDmsEYQS0t0INj9YnzDAlbu-uiFGU4EOOmw',
+                'https://lh3.googleusercontent.com/pw/AP1GczPGckgfpY9-z81xAvFVa5py6I3aQ667VAYvSdgrEQoqActStXZZERhuIDMwPMSjUD2Ac1R50aGQcgmeqFIjYmJhyTU5S9TjkkDKB4lQ3-jiF9A1RQ',
+                'https://lh3.googleusercontent.com/pw/AP1GczNsnAnzQISC_UZ0UV_qiwwmafEKSmgZG20ndAFkhzLsdEZe5A7CcVBKgBZ7zWowLXyn7ethq9fZmLRArtPdkkc4pltahMg8XAAzbT-OnC8Pe9jTuw',
+                'https://lh3.googleusercontent.com/pw/AP1GczMAa57Q3Pb8C9JPS-pRj9NePYYhpCzBg2UID0LUdZow3QOi9LWa6X5TVqsanmfPJBpsAlByG8qKBXdrETd-3qf0QvR_-GTD_3Pkvn8nNVI7kWVvYg',
+                'https://lh3.googleusercontent.com/pw/AP1GczMnucknQF2nm4ZNVTPR6vGL7Xf8J3Iw-M_3Kd_PI0qMhvLkGz9neGsHSr6T66bEht5h1ZbGPBfh8sqCyPZhUk5KlyO5o63s0tIj66NtxE7-BpOY-Q',
+                'https://lh3.googleusercontent.com/pw/AP1GczNDPRHYda6xpn4yBMN5QpfTaukVEC8jr3KZREHWLKRjBNC2gyd_eWFyRdWcI_joT5HHO3H9aCNKY41mq4r4xhUm0TP2Cc4h9gVlGTRkcKJW65Cvfw',
+                'https://lh3.googleusercontent.com/pw/AP1GczOIOinEujx5ytXM4va7qrofdtEsMMXNsUnzCsLF1GGQV86YFTcFvPplvNYsVIuFfHn5lrSa8HnHZHqCgqqV4CRdP50E42hEkwIYkz7iYzbREyhyJQ'
             ];
             const SIZE_SUFFIX = '=w1200';
 
@@ -435,6 +469,16 @@
                     dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
                     dot.addEventListener('click', () => goTo(i));
                     dotsEl.appendChild(dot);
+                    // Foto yang sudah dihapus dari album (404) -> buang slide + dot-nya
+                    const img = slide.querySelector('img');
+                    img.onerror = () => {
+                        const idx = slides.indexOf(u);
+                        if (idx > -1) slides.splice(idx, 1);
+                        slide.remove();
+                        dot.remove();
+                        if (current >= slides.length) current = 0;
+                        update();
+                    };
                 });
                 if (current >= slides.length) current = 0;
                 update();
