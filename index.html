@@ -727,8 +727,8 @@
         async function fetchCounterMasjid() {
           const { count: totalCount } = await supabaseClient.from('masjid_schedules').select('*', { count: 'exact', head: true }).neq('nama_masjid', GALERI_KEY);
           const { count: selesaiCount } = await supabaseClient.from('masjid_schedules').select('*', { count: 'exact', head: true }).eq('status_selesai', true).neq('nama_masjid', GALERI_KEY);
-          if (totalCount !== null) document.getElementById('counter-total').innerText = totalCount + 341;
-          if (selesaiCount !== null) document.getElementById('counter-selesai').innerText = selesaiCount + 341;
+          if (totalCount !== null) document.getElementById('counter-total').innerText = totalCount + 344;
+          if (selesaiCount !== null) document.getElementById('counter-selesai').innerText = selesaiCount + 345;
         }
 
         async function fetchSchedules() {
